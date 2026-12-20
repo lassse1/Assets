@@ -1,0 +1,4674 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta charset="windows-1250">
+<meta name="description" content="Brejk stats">
+<style>
+  html, body {border: 0px; margin: 0px; padding: 0px; background-color: white;; ;}
+  table {margin: 0px auto;}
+  a, a:visited, a:active {text-decoration: underline; color: #EE1620;}
+  a:hover {text-decoration: none;	color: light-blue;}
+  caption {font: Verdana, sans-serif; color: #AA151B;}
+  .tym {text-align: left; width: 150px;}
+  .cislo {text-align: center;}
+  .tab_stats {font:xx-small/1.2 Verdana, sans-serif; border: 1px solid currentColor; border-collapse: collapse; font-size-adjust: none; font-stretch: normal;}
+  .tab_stats_tymy {font:xx-small/1.2 Verdana, sans-serif; border: 1px solid currentColor; border-collapse: collapse; font-size-adjust: none; font-stretch: normal;}
+  .hlava_tab_stats_tr {border: 0px solid currentColor; border-collapse: collapse; background-color: #AA151B; color: white;}
+  .sudy_radek_tab_stats {border: 0px solid currentColor; border-collapse: collapse; background-color: #F1BF00;}
+  .male_pismo {font: 7px Verdana, sans-serif;}
+  .mensi_pismo {font-size: 9px; font-family: Verdana, sans-serif;}
+  .tab_vysledek {font: xx-small/1.2 Verdana, sans-serif; border: 0px solid currentColor; border-collapse: collapse; font-size-adjust: none; font-stretch: normal;}
+  .tab_vysledek_stats {font: xx-small/1.2 Verdana, sans-serif; border: 0px solid currentColor; border-collapse: collapse; font-size-adjust: none; font-stretch: normal;}
+  .tab_vysledek_stats_sudy {font: xx-small/1.2 Verdana, sans-serif; border: 0px solid currentColor; border-collapse: collapse; font-size-adjust: none; font-stretch: normal;}
+  .tab_vysledek_stats_middle {font: xx-small/1.2 Verdana, sans-serif; border: 0px solid currentColor; border-collapse: collapse; font-size-adjust: none; font-stretch: normal;}
+  .tab_vysledek_strelci {font: 9px Verdana, sans-serif; border: 0px solid currentColor; border-collapse: collapse; font-size-adjust: none; font-stretch: normal;}
+  .nadpis1 {font-family: Verdana, sans-serif; color: #AA151B;}
+  .hr_col3, .hr_col4, .hr_col5, .hr_col6, .hr_col7, .hr_col8, .hr_col9, .hr_col10, .hr_col11, .hr_col12, .hr_col13, .hr_col14, .hr_col15, .hr_col16, .hr_col17 { width: 20px; text-align: center; vertical - align: middle; }
+  .odstavec {font-size:14px; }
+  .tab_stats_teams {font: small lucida sans unicode,lucida grande,sans-serif; border: 1px solid currentColor; border-collapse: collapse; font-size-adjust: none; font-stretch: normal;}
+  .table-heat { border-collapse: collapse; text-align: center; font-family: sans-serif; border: 2px solid black;}
+  .th-heat, .td-heat { border: 1px solid #999; width: 40px; height: 40px; }
+  .heat-0 { background-color: #ffffff; }
+  .heat-1 { background-color: #fff3b0; }
+  .heat-2 { background-color: #ffc107; }
+  .heat-3 { background-color: #ff9800; color: white; }
+  .heat-4 { background-color: #f44336; color: white; }
+  .heatmap - number { font - size: 0.85em; }
+</style>
+</head>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tables = document.querySelectorAll("table.tab_stats_tymy");
+
+    tables.forEach((table) => {
+        const headerRow = table.querySelector("tr.hlava_tab_stats_tr");
+        if (!headerRow) return;
+
+        const headers = headerRow.querySelectorAll("td");
+
+        const columnMap = [];
+        let realIndex = 0;
+        headers.forEach((header) => {
+            const span = parseInt(header.getAttribute("colspan") || "1");
+            columnMap.push(realIndex);
+            realIndex += span;
+
+            // Připravíme span pro šipku
+            const arrow = document.createElement("span");
+            arrow.className = "sort-arrow";
+            arrow.style.marginLeft = "4px";
+            header.appendChild(arrow);
+        });
+
+        headers.forEach((header, i) => {
+            header.style.cursor = "pointer";
+            header.addEventListener("click", () => {
+                sortTableByColumn(table, headers, columnMap[i], i);
+            });
+        });
+    });
+
+    function sortTableByColumn(table, headers, columnIndex, headerIndex) {
+        const rows = Array.from(table.querySelectorAll("tr:nth-child(n+2)"));
+
+        const isNumeric = rows.every(row => {
+            const cellText = row.cells[columnIndex]?.innerText.trim();
+            return /^-?\d+(\.\d+)?%?$/.test(cellText);
+        });
+
+        const currentDirection = headerSortDirection(headers, headerIndex);
+        const multiplier = currentDirection === "asc" ? 1 : -1;
+
+        rows.sort((a, b) => {
+            let aText = a.cells[columnIndex]?.innerText.trim();
+            let bText = b.cells[columnIndex]?.innerText.trim();
+
+            if (isNumeric) {
+                aText = aText.replace("%", "").replace(",", ".");
+                bText = bText.replace("%", "").replace(",", ".");
+                return (parseFloat(aText) - parseFloat(bText)) * multiplier;
+            } else {
+                return aText.localeCompare(bText) * multiplier;
+            }
+        });
+
+        rows.forEach(row => table.appendChild(row));
+
+        // smažeme šipky u všech
+        headers.forEach(h => {
+            const arrow = h.querySelector(".sort-arrow");
+            if (arrow) arrow.textContent = "";
+            h.removeAttribute("data-sort");
+        });
+
+        // nastavíme šipku na aktuální
+        const header = headers[headerIndex];
+        header.setAttribute("data-sort", currentDirection);
+        const arrow = header.querySelector(".sort-arrow");
+        if (arrow) arrow.textContent = currentDirection === "asc" ? "^" : "ˇ";
+    }
+
+    function headerSortDirection(headers, headerIndex) {
+        const header = headers[headerIndex];
+        const current = header.getAttribute("data-sort");
+        return current === "asc" ? "desc" : "asc";
+    }
+});
+</script>
+<body>
+<h1 align="center" class="nadpis1" id="nahoru">esp89-2</h1>
+<div align="center" class="mensi_pismo">
+  <a href="#brankari">[brankáři]</a>
+  <a href="#obranci">[obránci]</a>
+  <a href="#zaloznici">[záložníci]</a>
+  <a href="#utocnici">[útočníci]</a>
+  <a href="#topskilly">[top skilly]</a>
+  <a href="#skillytymy">[skilly týmy]</a>
+  <a href="#top11vstop22">[top11 vs top22]</a>
+  <a href="#vektop22">[věk top22]</a>
+  <a href="#osaTymu">[osa týmu]</a>
+  <a href="#vek">[věk]</a>
+  <a href="#zkusenost">[zkušenost]</a>
+  <a href="#poctyhracu">[počty hráčů]</a>
+</div>
+<br>
+<div align="right"><a href="#nahoru" id="brankari" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Top brankáři</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>věk</strong></td>
+  <td><strong>jméno</strong></td>
+  <td><strong>klub</strong></td>
+  <td><strong> </strong></td>
+  <td><strong>post</strong></td>
+  <td><strong>G</strong></td>
+  <td><strong>O</strong></td>
+  <td><strong>U</strong></td>
+  <td><strong>S</strong></td>
+  <td><strong>T</strong></td>
+  <td><strong>H</strong></td>
+  <td><strong>A</strong></td>
+  <td><strong>P</strong></td>
+  <td><strong>K</strong></td>
+  <td><strong>Gr</strong></td>
+  <td><strong>Ga</strong></td>
+  <td><strong>Sd</strong></td>
+  <td><strong>Sz</strong></td>
+  <td><strong>Kr</strong></td>
+  <td><strong>Kv</strong></td>
+  <td><strong>Z</strong></td>
+  <td><strong>SKILL</strong></td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2632774" target="_blank">Pepijn Schuurs</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/nl.png"></td>
+  <td>LS</td>
+  <td>318</td>
+  <td>52</td>
+  <td>48</td>
+  <td>57</td>
+  <td>306</td>
+  <td>57</td>
+  <td>52</td>
+  <td>56</td>
+  <td>146</td>
+  <td>255</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>46</td>
+  <td><strong>2938</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2663331" target="_blank">Angel Albiar Merino</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>430</td>
+  <td>48</td>
+  <td>48</td>
+  <td>39</td>
+  <td>400</td>
+  <td>46</td>
+  <td>28</td>
+  <td>48</td>
+  <td>141</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>17</td>
+  <td><strong>2912</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2650604" target="_blank">Fernando Montiel</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>448</td>
+  <td>32</td>
+  <td>33</td>
+  <td>28</td>
+  <td>334</td>
+  <td>28</td>
+  <td>76</td>
+  <td>43</td>
+  <td>110</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>31</td>
+  <td><strong>2744</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2645363" target="_blank">Mauro Torrealba</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/ci.png"></td>
+  <td>L</td>
+  <td>347</td>
+  <td>48</td>
+  <td>50</td>
+  <td>57</td>
+  <td>309</td>
+  <td>58</td>
+  <td>57</td>
+  <td>51</td>
+  <td>137</td>
+  <td>201</td>
+  <td>56</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>43</td>
+  <td><strong>2744</strong></td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2640499" target="_blank">Miguel Mata</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>477</td>
+  <td>43</td>
+  <td>28</td>
+  <td>36</td>
+  <td>133</td>
+  <td>33</td>
+  <td>43</td>
+  <td>43</td>
+  <td>37</td>
+  <td>131</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>85</td>
+  <td><strong>2440</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2632716" target="_blank">Angel Ignacio Caballero</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>U</td>
+  <td>327</td>
+  <td>48</td>
+  <td>42</td>
+  <td>50</td>
+  <td>264</td>
+  <td>40</td>
+  <td>39</td>
+  <td>40</td>
+  <td>55</td>
+  <td>255</td>
+  <td>9</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>36</td>
+  <td><strong>2359</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2647882" target="_blank">Pablo Zoco Martinez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>P</td>
+  <td>318</td>
+  <td>37</td>
+  <td>30</td>
+  <td>34</td>
+  <td>218</td>
+  <td>41</td>
+  <td>35</td>
+  <td>28</td>
+  <td>46</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>46</td>
+  <td><strong>2190</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>25</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2659031" target="_blank">Alvarez Barriga de la Cruz</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>327</td>
+  <td>45</td>
+  <td>29</td>
+  <td>32</td>
+  <td>233</td>
+  <td>42</td>
+  <td>33</td>
+  <td>48</td>
+  <td>37</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>47</td>
+  <td><strong>2011</strong></td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2664803" target="_blank">Sergio Cruz</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>326</td>
+  <td>41</td>
+  <td>28</td>
+  <td>33</td>
+  <td>297</td>
+  <td>41</td>
+  <td>36</td>
+  <td>40</td>
+  <td>36</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>1</td>
+  <td><strong>2006</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2639160" target="_blank">Francisco El Haddadi Asenjo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>306</td>
+  <td>30</td>
+  <td>28</td>
+  <td>43</td>
+  <td>209</td>
+  <td>30</td>
+  <td>48</td>
+  <td>33</td>
+  <td>30</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>12</td>
+  <td><strong>1954</strong></td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2665309" target="_blank">Miguel Barragán Carrizo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>387</td>
+  <td>31</td>
+  <td>35</td>
+  <td>32</td>
+  <td>113</td>
+  <td>33</td>
+  <td>48</td>
+  <td>33</td>
+  <td>32</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td><strong>1866</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2659639" target="_blank">Bernardo Enrique Inza</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>354</td>
+  <td>36</td>
+  <td>30</td>
+  <td>27</td>
+  <td>27</td>
+  <td>35</td>
+  <td>37</td>
+  <td>32</td>
+  <td>38</td>
+  <td>255</td>
+  <td>151</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>36</td>
+  <td><strong>1821</strong></td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2661853" target="_blank">Mario Vidal</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>439</td>
+  <td>22</td>
+  <td>26</td>
+  <td>26</td>
+  <td>21</td>
+  <td>25</td>
+  <td>25</td>
+  <td>20</td>
+  <td>20</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td>4</td>
+  <td>0</td>
+  <td>0</td>
+  <td>22</td>
+  <td><strong>1795</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2663985" target="_blank">Abdelnasser Bombardier</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/fr.png"></td>
+  <td>L</td>
+  <td>300</td>
+  <td>41</td>
+  <td>46</td>
+  <td>41</td>
+  <td>212</td>
+  <td>38</td>
+  <td>44</td>
+  <td>32</td>
+  <td>47</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>59</td>
+  <td>0</td>
+  <td>16</td>
+  <td><strong>1751</strong></td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2663329" target="_blank">Jaime Caňizares Tortajada</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>U</td>
+  <td>316</td>
+  <td>42</td>
+  <td>33</td>
+  <td>37</td>
+  <td>71</td>
+  <td>42</td>
+  <td>37</td>
+  <td>46</td>
+  <td>33</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td><strong>1547</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>21</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2677903" target="_blank">Daniel Castillo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>P</td>
+  <td>339</td>
+  <td>44</td>
+  <td>57</td>
+  <td>51</td>
+  <td>52</td>
+  <td>47</td>
+  <td>63</td>
+  <td>60</td>
+  <td>54</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>34</td>
+  <td><strong>1491</strong></td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2633487" target="_blank">Gerardo López</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/mx.png"></td>
+  <td>S</td>
+  <td>314</td>
+  <td>37</td>
+  <td>43</td>
+  <td>43</td>
+  <td>28</td>
+  <td>32</td>
+  <td>50</td>
+  <td>55</td>
+  <td>50</td>
+  <td>16</td>
+  <td>17</td>
+  <td>0</td>
+  <td>0</td>
+  <td>13</td>
+  <td>11</td>
+  <td>57</td>
+  <td><strong>1462</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2444997" target="_blank">Iván Catanha de La Cuesta</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>275</td>
+  <td>80</td>
+  <td>54</td>
+  <td>6</td>
+  <td>78</td>
+  <td>13</td>
+  <td>25</td>
+  <td>50</td>
+  <td>59</td>
+  <td>13</td>
+  <td>20</td>
+  <td>0</td>
+  <td>0</td>
+  <td>8</td>
+  <td>6</td>
+  <td>34</td>
+  <td><strong>1457</strong></td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2676283" target="_blank">Roberto Caycedo Moraes</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/br.png"></td>
+  <td>P</td>
+  <td>262</td>
+  <td>51</td>
+  <td>55</td>
+  <td>55</td>
+  <td>135</td>
+  <td>47</td>
+  <td>50</td>
+  <td>52</td>
+  <td>42</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>2</td>
+  <td><strong>1360</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>20</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2680919" target="_blank">Manuel Futre Alfaro</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>328</td>
+  <td>46</td>
+  <td>59</td>
+  <td>56</td>
+  <td>42</td>
+  <td>59</td>
+  <td>44</td>
+  <td>44</td>
+  <td>62</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>13</td>
+  <td><strong>1354</strong></td>
+</tr>
+</table>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="obranci" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Top obránci</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>věk</strong></td>
+  <td><strong>jméno</strong></td>
+  <td><strong>klub</strong></td>
+  <td><strong> </strong></td>
+  <td><strong>post</strong></td>
+  <td><strong>G</strong></td>
+  <td><strong>O</strong></td>
+  <td><strong>U</strong></td>
+  <td><strong>S</strong></td>
+  <td><strong>T</strong></td>
+  <td><strong>H</strong></td>
+  <td><strong>A</strong></td>
+  <td><strong>P</strong></td>
+  <td><strong>K</strong></td>
+  <td><strong>Gr</strong></td>
+  <td><strong>Ga</strong></td>
+  <td><strong>Sd</strong></td>
+  <td><strong>Sz</strong></td>
+  <td><strong>Kr</strong></td>
+  <td><strong>Kv</strong></td>
+  <td><strong>Z</strong></td>
+  <td><strong>SKILL</strong></td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2646181" target="_blank">Joaquin Blanco</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>32</td>
+  <td>442</td>
+  <td>27</td>
+  <td>29</td>
+  <td>380</td>
+  <td>28</td>
+  <td>151</td>
+  <td>27</td>
+  <td>166</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>54</td>
+  <td><strong>3933</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>30</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2627761" target="_blank">Juan Castro Munoz</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>LS</td>
+  <td>50</td>
+  <td>395</td>
+  <td>46</td>
+  <td>51</td>
+  <td>344</td>
+  <td>96</td>
+  <td>169</td>
+  <td>53</td>
+  <td>206</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>254</td>
+  <td>0</td>
+  <td>21</td>
+  <td><strong>3750</strong></td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2644113" target="_blank">Trevor James</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/en2.png"></td>
+  <td>P</td>
+  <td>46</td>
+  <td>453</td>
+  <td>27</td>
+  <td>40</td>
+  <td>420</td>
+  <td>42</td>
+  <td>33</td>
+  <td>34</td>
+  <td>34</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>18</td>
+  <td>17</td>
+  <td><strong>3536</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2643526" target="_blank">Varela Ballesteros Gamero</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>P</td>
+  <td>34</td>
+  <td>410</td>
+  <td>40</td>
+  <td>38</td>
+  <td>323</td>
+  <td>40</td>
+  <td>110</td>
+  <td>44</td>
+  <td>101</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>45</td>
+  <td><strong>3468</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2651188" target="_blank">Juan Manuel Iglesias del Campo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>32</td>
+  <td>306</td>
+  <td>42</td>
+  <td>37</td>
+  <td>306</td>
+  <td>100</td>
+  <td>157</td>
+  <td>47</td>
+  <td>201</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>35</td>
+  <td><strong>3398</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2645771" target="_blank">Juan Manuel Luque Bustillo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>LS</td>
+  <td>42</td>
+  <td>407</td>
+  <td>43</td>
+  <td>46</td>
+  <td>311</td>
+  <td>44</td>
+  <td>154</td>
+  <td>44</td>
+  <td>120</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>5</td>
+  <td><strong>3370</strong></td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2645139" target="_blank">Antonio Arteta Lopez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>P</td>
+  <td>38</td>
+  <td>330</td>
+  <td>33</td>
+  <td>45</td>
+  <td>300</td>
+  <td>85</td>
+  <td>121</td>
+  <td>42</td>
+  <td>200</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>19</td>
+  <td><strong>3312</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2644615" target="_blank">Sebastián Pacheco</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>38</td>
+  <td>440</td>
+  <td>48</td>
+  <td>37</td>
+  <td>384</td>
+  <td>48</td>
+  <td>161</td>
+  <td>27</td>
+  <td>151</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>50</td>
+  <td><strong>3290</strong></td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2642374" target="_blank">Remco Jaliens</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/nl.png"></td>
+  <td>L</td>
+  <td>43</td>
+  <td>432</td>
+  <td>55</td>
+  <td>51</td>
+  <td>287</td>
+  <td>42</td>
+  <td>59</td>
+  <td>57</td>
+  <td>66</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>37</td>
+  <td><strong>3262</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2659573" target="_blank">Enrique Arizmendi Argarate</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>38</td>
+  <td>304</td>
+  <td>73</td>
+  <td>27</td>
+  <td>300</td>
+  <td>86</td>
+  <td>41</td>
+  <td>40</td>
+  <td>253</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>22</td>
+  <td><strong>3231</strong></td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2645324" target="_blank">Vicente Bielsa Olano</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>29</td>
+  <td>306</td>
+  <td>34</td>
+  <td>47</td>
+  <td>304</td>
+  <td>86</td>
+  <td>47</td>
+  <td>30</td>
+  <td>200</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>28</td>
+  <td><strong>3166</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2637633" target="_blank">Daniel Gaspar Amoedo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>45</td>
+  <td>304</td>
+  <td>47</td>
+  <td>33</td>
+  <td>302</td>
+  <td>36</td>
+  <td>101</td>
+  <td>45</td>
+  <td>200</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>13</td>
+  <td><strong>3140</strong></td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2646825" target="_blank">José Tello Carrizo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>34</td>
+  <td>435</td>
+  <td>46</td>
+  <td>42</td>
+  <td>338</td>
+  <td>39</td>
+  <td>153</td>
+  <td>32</td>
+  <td>150</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>45</td>
+  <td><strong>3100</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>30</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2624659" target="_blank">Esien-Oku Skinn</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/ni.png"></td>
+  <td>S</td>
+  <td>45</td>
+  <td>368</td>
+  <td>60</td>
+  <td>45</td>
+  <td>242</td>
+  <td>49</td>
+  <td>45</td>
+  <td>91</td>
+  <td>112</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>250</td>
+  <td>0</td>
+  <td>52</td>
+  <td><strong>3094</strong></td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2662993" target="_blank">José Vicari de Alcala</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>29</td>
+  <td>300</td>
+  <td>32</td>
+  <td>36</td>
+  <td>306</td>
+  <td>85</td>
+  <td>27</td>
+  <td>32</td>
+  <td>200</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>2</td>
+  <td><strong>3021</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2636620" target="_blank">Varela Ballesteros Pastor</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>30</td>
+  <td>311</td>
+  <td>43</td>
+  <td>39</td>
+  <td>280</td>
+  <td>34</td>
+  <td>103</td>
+  <td>33</td>
+  <td>150</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>253</td>
+  <td>0</td>
+  <td>21</td>
+  <td><strong>3011</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2648977" target="_blank">Ignacio Rivera Amoedo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>32</td>
+  <td>433</td>
+  <td>35</td>
+  <td>30</td>
+  <td>300</td>
+  <td>31</td>
+  <td>38</td>
+  <td>32</td>
+  <td>26</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>252</td>
+  <td>0</td>
+  <td>1</td>
+  <td><strong>3005</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>25</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2655441" target="_blank">Pedro Carballes-Baena Lopez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>U</td>
+  <td>41</td>
+  <td>303</td>
+  <td>48</td>
+  <td>38</td>
+  <td>301</td>
+  <td>50</td>
+  <td>44</td>
+  <td>28</td>
+  <td>200</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td><strong>2994</strong></td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2644641" target="_blank">Klaus Neuvirth</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/de.png"></td>
+  <td>P</td>
+  <td>32</td>
+  <td>282</td>
+  <td>47</td>
+  <td>41</td>
+  <td>294</td>
+  <td>161</td>
+  <td>44</td>
+  <td>28</td>
+  <td>151</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>17</td>
+  <td><strong>2990</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2650254" target="_blank">Eduardo Barragán</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>35</td>
+  <td>447</td>
+  <td>42</td>
+  <td>27</td>
+  <td>364</td>
+  <td>32</td>
+  <td>120</td>
+  <td>30</td>
+  <td>115</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>17</td>
+  <td><strong>2973</strong></td>
+</tr>
+</table>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="zaloznici" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Top záložníci</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>věk</strong></td>
+  <td><strong>jméno</strong></td>
+  <td><strong>klub</strong></td>
+  <td><strong> </strong></td>
+  <td><strong>post</strong></td>
+  <td><strong>G</strong></td>
+  <td><strong>O</strong></td>
+  <td><strong>U</strong></td>
+  <td><strong>S</strong></td>
+  <td><strong>T</strong></td>
+  <td><strong>H</strong></td>
+  <td><strong>A</strong></td>
+  <td><strong>P</strong></td>
+  <td><strong>K</strong></td>
+  <td><strong>Gr</strong></td>
+  <td><strong>Ga</strong></td>
+  <td><strong>Sd</strong></td>
+  <td><strong>Sz</strong></td>
+  <td><strong>Kr</strong></td>
+  <td><strong>Kv</strong></td>
+  <td><strong>Z</strong></td>
+  <td><strong>SKILL</strong></td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2630889" target="_blank">Xavi Cristino Lopez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>43</td>
+  <td>300</td>
+  <td>301</td>
+  <td>38</td>
+  <td>303</td>
+  <td>50</td>
+  <td>38</td>
+  <td>38</td>
+  <td>202</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>41</td>
+  <td><strong>3930</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2638189" target="_blank">Juan José Gavira</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>P</td>
+  <td>32</td>
+  <td>300</td>
+  <td>301</td>
+  <td>38</td>
+  <td>301</td>
+  <td>37</td>
+  <td>36</td>
+  <td>38</td>
+  <td>207</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>29</td>
+  <td><strong>3871</strong></td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2450269" target="_blank">Javier Portillo Olano</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>13</td>
+  <td>373</td>
+  <td>340</td>
+  <td>80</td>
+  <td>340</td>
+  <td>26</td>
+  <td>130</td>
+  <td>28</td>
+  <td>136</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>70</td>
+  <td><strong>3830</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>25</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2658254" target="_blank">Mario Carballes-Baena Gonzalez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>LS</td>
+  <td>38</td>
+  <td>301</td>
+  <td>309</td>
+  <td>41</td>
+  <td>305</td>
+  <td>46</td>
+  <td>30</td>
+  <td>81</td>
+  <td>201</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td><strong>3824</strong></td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2631913" target="_blank">Gennaro Castagnetti</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/it.png"></td>
+  <td>S</td>
+  <td>29</td>
+  <td>257</td>
+  <td>336</td>
+  <td>37</td>
+  <td>301</td>
+  <td>47</td>
+  <td>50</td>
+  <td>38</td>
+  <td>171</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>254</td>
+  <td>0</td>
+  <td>34</td>
+  <td><strong>3823</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>30</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2627713" target="_blank">Drahoslav Jelínek</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/cz.png"></td>
+  <td>L</td>
+  <td>32</td>
+  <td>246</td>
+  <td>306</td>
+  <td>32</td>
+  <td>391</td>
+  <td>47</td>
+  <td>70</td>
+  <td>44</td>
+  <td>109</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>27</td>
+  <td><strong>3809</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2651990" target="_blank">Joaquin Aguilera</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>LS</td>
+  <td>42</td>
+  <td>307</td>
+  <td>303</td>
+  <td>40</td>
+  <td>229</td>
+  <td>35</td>
+  <td>48</td>
+  <td>38</td>
+  <td>176</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>22</td>
+  <td><strong>3645</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>30</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2623638" target="_blank">Vicente Lasso Sanchez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>34</td>
+  <td>302</td>
+  <td>301</td>
+  <td>45</td>
+  <td>312</td>
+  <td>38</td>
+  <td>100</td>
+  <td>45</td>
+  <td>111</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>158</td>
+  <td>0</td>
+  <td>44</td>
+  <td><strong>3638</strong></td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2636297" target="_blank">Mario Juanfran</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>27</td>
+  <td>301</td>
+  <td>302</td>
+  <td>35</td>
+  <td>304</td>
+  <td>31</td>
+  <td>30</td>
+  <td>37</td>
+  <td>203</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>158</td>
+  <td>0</td>
+  <td>8</td>
+  <td><strong>3532</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2644353" target="_blank">Fernandez Koke Carazo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>27</td>
+  <td>300</td>
+  <td>315</td>
+  <td>29</td>
+  <td>309</td>
+  <td>38</td>
+  <td>36</td>
+  <td>38</td>
+  <td>100</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>205</td>
+  <td>0</td>
+  <td>10</td>
+  <td><strong>3514</strong></td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2622724" target="_blank">Bernard Dřízďal</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/cz.png"></td>
+  <td>P</td>
+  <td>48</td>
+  <td>302</td>
+  <td>320</td>
+  <td>48</td>
+  <td>303</td>
+  <td>42</td>
+  <td>37</td>
+  <td>39</td>
+  <td>81</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>165</td>
+  <td>1</td>
+  <td>28</td>
+  <td><strong>3472</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2659716" target="_blank">José Lozano</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>U</td>
+  <td>40</td>
+  <td>300</td>
+  <td>345</td>
+  <td>33</td>
+  <td>316</td>
+  <td>33</td>
+  <td>104</td>
+  <td>29</td>
+  <td>101</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>16</td>
+  <td>0</td>
+  <td>64</td>
+  <td><strong>3458</strong></td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2633073" target="_blank">Piermario Picchi</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/it.png"></td>
+  <td>PS</td>
+  <td>45</td>
+  <td>167</td>
+  <td>308</td>
+  <td>33</td>
+  <td>300</td>
+  <td>45</td>
+  <td>28</td>
+  <td>45</td>
+  <td>166</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>250</td>
+  <td>0</td>
+  <td>27</td>
+  <td><strong>3388</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2643713" target="_blank">Jose Julián Guevara</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>U</td>
+  <td>36</td>
+  <td>300</td>
+  <td>314</td>
+  <td>40</td>
+  <td>354</td>
+  <td>46</td>
+  <td>100</td>
+  <td>27</td>
+  <td>100</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>53</td>
+  <td><strong>3382</strong></td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2624570" target="_blank">Ignacio Oriol Argarate</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>U</td>
+  <td>35</td>
+  <td>301</td>
+  <td>307</td>
+  <td>44</td>
+  <td>302</td>
+  <td>32</td>
+  <td>51</td>
+  <td>41</td>
+  <td>103</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>108</td>
+  <td>0</td>
+  <td>18</td>
+  <td><strong>3298</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2641195" target="_blank">Sergio Bielsa</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>LS</td>
+  <td>38</td>
+  <td>398</td>
+  <td>283</td>
+  <td>44</td>
+  <td>45</td>
+  <td>47</td>
+  <td>42</td>
+  <td>42</td>
+  <td>34</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>45</td>
+  <td><strong>3215</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2650154" target="_blank">Patxi Iborra Gutirrez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>43</td>
+  <td>341</td>
+  <td>313</td>
+  <td>43</td>
+  <td>38</td>
+  <td>27</td>
+  <td>45</td>
+  <td>188</td>
+  <td>34</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>254</td>
+  <td>0</td>
+  <td>33</td>
+  <td><strong>3196</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2649839" target="_blank">Xavi Lamas</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>35</td>
+  <td>304</td>
+  <td>334</td>
+  <td>41</td>
+  <td>41</td>
+  <td>29</td>
+  <td>27</td>
+  <td>105</td>
+  <td>42</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>45</td>
+  <td><strong>3113</strong></td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2662088" target="_blank">Rafael Artiles Carrizo</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>46</td>
+  <td>301</td>
+  <td>337</td>
+  <td>41</td>
+  <td>305</td>
+  <td>40</td>
+  <td>32</td>
+  <td>33</td>
+  <td>141</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>1</td>
+  <td><strong>3104</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2645207" target="_blank">Francisco Fernández do Ron Rin</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>LS</td>
+  <td>41</td>
+  <td>314</td>
+  <td>352</td>
+  <td>36</td>
+  <td>29</td>
+  <td>34</td>
+  <td>42</td>
+  <td>68</td>
+  <td>42</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>11</td>
+  <td><strong>3019</strong></td>
+</tr>
+</table>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="utocnici" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Top útočníci</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>věk</strong></td>
+  <td><strong>jméno</strong></td>
+  <td><strong>klub</strong></td>
+  <td><strong> </strong></td>
+  <td><strong>post</strong></td>
+  <td><strong>G</strong></td>
+  <td><strong>O</strong></td>
+  <td><strong>U</strong></td>
+  <td><strong>S</strong></td>
+  <td><strong>T</strong></td>
+  <td><strong>H</strong></td>
+  <td><strong>A</strong></td>
+  <td><strong>P</strong></td>
+  <td><strong>K</strong></td>
+  <td><strong>Gr</strong></td>
+  <td><strong>Ga</strong></td>
+  <td><strong>Sd</strong></td>
+  <td><strong>Sz</strong></td>
+  <td><strong>Kr</strong></td>
+  <td><strong>Kv</strong></td>
+  <td><strong>Z</strong></td>
+  <td><strong>SKILL</strong></td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2624866" target="_blank">Bernardino Guardiacaccia</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/it.png"></td>
+  <td>U</td>
+  <td>51</td>
+  <td>49</td>
+  <td>377</td>
+  <td>317</td>
+  <td>295</td>
+  <td>55</td>
+  <td>60</td>
+  <td>47</td>
+  <td>256</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>250</td>
+  <td>0</td>
+  <td>98</td>
+  <td><strong>4366</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2649682" target="_blank">Joaquin Arrizabalaga</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>43</td>
+  <td>35</td>
+  <td>301</td>
+  <td>315</td>
+  <td>305</td>
+  <td>48</td>
+  <td>44</td>
+  <td>40</td>
+  <td>211</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>20</td>
+  <td><strong>3758</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2650510" target="_blank">José Pedraza Garca</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>P</td>
+  <td>29</td>
+  <td>40</td>
+  <td>304</td>
+  <td>302</td>
+  <td>301</td>
+  <td>28</td>
+  <td>46</td>
+  <td>47</td>
+  <td>214</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>2</td>
+  <td><strong>3634</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2635971" target="_blank">Miguel Etxeberria</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>28</td>
+  <td>48</td>
+  <td>395</td>
+  <td>300</td>
+  <td>211</td>
+  <td>45</td>
+  <td>43</td>
+  <td>40</td>
+  <td>100</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>250</td>
+  <td>0</td>
+  <td>31</td>
+  <td><strong>3621</strong></td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2645257" target="_blank">Fernandez Karoro do Ron Rin</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>P</td>
+  <td>39</td>
+  <td>46</td>
+  <td>303</td>
+  <td>306</td>
+  <td>308</td>
+  <td>46</td>
+  <td>31</td>
+  <td>41</td>
+  <td>200</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>215</td>
+  <td>0</td>
+  <td>19</td>
+  <td><strong>3603</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2652331" target="_blank">Carlos Azkargorta Larena</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>30</td>
+  <td>41</td>
+  <td>303</td>
+  <td>303</td>
+  <td>300</td>
+  <td>35</td>
+  <td>30</td>
+  <td>30</td>
+  <td>69</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>0</td>
+  <td><strong>3389</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2647413" target="_blank">Cesar Adán</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>P</td>
+  <td>39</td>
+  <td>29</td>
+  <td>401</td>
+  <td>268</td>
+  <td>196</td>
+  <td>39</td>
+  <td>33</td>
+  <td>33</td>
+  <td>45</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>19</td>
+  <td><strong>3366</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2636645" target="_blank">Enrique Diamanto Garca</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>U</td>
+  <td>46</td>
+  <td>37</td>
+  <td>330</td>
+  <td>240</td>
+  <td>300</td>
+  <td>37</td>
+  <td>39</td>
+  <td>45</td>
+  <td>36</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>250</td>
+  <td>0</td>
+  <td>27</td>
+  <td><strong>3342</strong></td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2632253" target="_blank">Juan Manuel Le Cofo Gonzalez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>40</td>
+  <td>42</td>
+  <td>393</td>
+  <td>314</td>
+  <td>54</td>
+  <td>42</td>
+  <td>44</td>
+  <td>55</td>
+  <td>46</td>
+  <td>0</td>
+  <td>0</td>
+  <td>190</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>34</td>
+  <td><strong>3302</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2450271" target="_blank">Blanco Suárez Munoz</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>11</td>
+  <td>26</td>
+  <td>319</td>
+  <td>341</td>
+  <td>325</td>
+  <td>23</td>
+  <td>105</td>
+  <td>19</td>
+  <td>79</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>52</td>
+  <td><strong>3300</strong></td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2631179" target="_blank">Alberto Nuňéz Unamuno</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>42</td>
+  <td>42</td>
+  <td>366</td>
+  <td>300</td>
+  <td>38</td>
+  <td>51</td>
+  <td>55</td>
+  <td>57</td>
+  <td>53</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>125</td>
+  <td>255</td>
+  <td>0</td>
+  <td>41</td>
+  <td><strong>3295</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2636693" target="_blank">Aitor Ballesta Velasco</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>33</td>
+  <td>53</td>
+  <td>303</td>
+  <td>300</td>
+  <td>308</td>
+  <td>37</td>
+  <td>48</td>
+  <td>33</td>
+  <td>200</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>111</td>
+  <td>0</td>
+  <td>7</td>
+  <td><strong>3294</strong></td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2553864" target="_blank">Patxi Madera</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>10</td>
+  <td>85</td>
+  <td>276</td>
+  <td>300</td>
+  <td>300</td>
+  <td>13</td>
+  <td>30</td>
+  <td>17</td>
+  <td>19</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>19</td>
+  <td><strong>3278</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>29</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2630174" target="_blank">Alvarez Peréz Tortajada</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>48</td>
+  <td>46</td>
+  <td>356</td>
+  <td>346</td>
+  <td>56</td>
+  <td>58</td>
+  <td>58</td>
+  <td>44</td>
+  <td>55</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>17</td>
+  <td><strong>3179</strong></td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2655524" target="_blank">Juan José Moyano</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>LS</td>
+  <td>30</td>
+  <td>31</td>
+  <td>320</td>
+  <td>310</td>
+  <td>306</td>
+  <td>31</td>
+  <td>111</td>
+  <td>30</td>
+  <td>108</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>37</td>
+  <td><strong>3162</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2638798" target="_blank">Juan José Portas Vera</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>L</td>
+  <td>43</td>
+  <td>45</td>
+  <td>300</td>
+  <td>413</td>
+  <td>42</td>
+  <td>48</td>
+  <td>39</td>
+  <td>47</td>
+  <td>42</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>22</td>
+  <td><strong>3139</strong></td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2660095" target="_blank">Fernando Nano</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>S</td>
+  <td>45</td>
+  <td>29</td>
+  <td>328</td>
+  <td>325</td>
+  <td>292</td>
+  <td>34</td>
+  <td>113</td>
+  <td>35</td>
+  <td>118</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>5</td>
+  <td><strong>3090</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2636896" target="_blank">Eduardo Llorente</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>39</td>
+  <td>43</td>
+  <td>308</td>
+  <td>328</td>
+  <td>34</td>
+  <td>43</td>
+  <td>31</td>
+  <td>39</td>
+  <td>33</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>134</td>
+  <td>255</td>
+  <td>0</td>
+  <td>25</td>
+  <td><strong>3070</strong></td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2639330" target="_blank">Pedro Sivera Gutirrez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>U</td>
+  <td>43</td>
+  <td>41</td>
+  <td>262</td>
+  <td>261</td>
+  <td>236</td>
+  <td>36</td>
+  <td>34</td>
+  <td>31</td>
+  <td>34</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>255</td>
+  <td>0</td>
+  <td>32</td>
+  <td><strong>3062</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>25</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2653898" target="_blank">Miguel Verdasco Gutirrez</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td>PS</td>
+  <td>40</td>
+  <td>28</td>
+  <td>352</td>
+  <td>303</td>
+  <td>344</td>
+  <td>35</td>
+  <td>37</td>
+  <td>39</td>
+  <td>32</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+  <td>24</td>
+  <td><strong>3060</strong></td>
+</tr>
+</table>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="topskilly" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Hráči s top skilly</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>skill</strong></td>
+  <td><strong>hodnota</strong></td>
+  <td><strong></strong></td>
+  <td><strong>jméno hráče</strong></td>
+  <td><strong>tým</strong></td>
+  <td><strong>věk</strong></td>
+</tr>
+<tr>
+  <td> <strong>G</strong>olman</td>
+  <td>477</td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2640499&tym=77903" target="_blank">Miguel Mata</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td>28</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td> <strong>O</strong>brana</td>
+  <td>500</td>
+  <td><img src="https://www.brejk.cz/images/flags/ur.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2650058&tym=77903" target="_blank">Sansen Wheeler</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td>26</td>
+</tr>
+<tr>
+  <td> <strong>U</strong>tok</td>
+  <td>401</td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2647413&tym=78200" target="_blank">Cesar Adán</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td>26</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td> <strong>S</strong>třela</td>
+  <td>413</td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2638798&tym=8351" target="_blank">Juan José Portas Vera</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td>28</td>
+</tr>
+<tr>
+  <td> <strong>T</strong>echnika</td>
+  <td>420</td>
+  <td><img src="https://www.brejk.cz/images/flags/en2.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2644113&tym=77903" target="_blank">Trevor James</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td>27</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td> <strong>H</strong>lavičkování</td>
+  <td>161</td>
+  <td><img src="https://www.brejk.cz/images/flags/de.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2644641&tym=78272" target="_blank">Klaus Neuvirth</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td>27</td>
+</tr>
+<tr>
+  <td> <strong>A</strong>gresivita</td>
+  <td>169</td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2627761&tym=78200" target="_blank">Juan Castro Munoz</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td>30</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td> <strong>P</strong>řihrávání</td>
+  <td>379</td>
+  <td><img src="https://www.brejk.cz/images/flags/es.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2627861&tym=8351" target="_blank">Loren Knipping de La Calle</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td>30</td>
+</tr>
+<tr>
+  <td> <strong>K</strong>ondice</td>
+  <td>256</td>
+  <td><img src="https://www.brejk.cz/images/flags/it.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2624866&tym=78272" target="_blank">Bernardino Guardiacaccia</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td>30</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td> <strong>Zk</strong>ušenost max</td>
+  <td>98</td>
+  <td><img src="https://www.brejk.cz/images/flags/it.png"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_hrac&hrac=2624866&tym=78272" target="_blank">Bernardino Guardiacaccia</a></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td>30</td>
+</tr>
+</table>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="skillytymy" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Týmy dle skillů - 22 hráčů (70 % nej 11ka [4-4-2] - 30 % náhradníci [4-4-2])</strong></caption>
+  <tr>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Celkem</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>33213</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>33177</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>30313</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>27022</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>25127</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>24872</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>16750</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>15069</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>9895</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>9824</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>9798</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>9777</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>9715</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>9690</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>9600</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>9434</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Brankáři</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>2812</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>2180</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>1912</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>1773</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>1726</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>1614</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>1413</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>1066</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>673</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>668</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>658</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>656</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>656</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>645</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>643</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>643</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Obrana</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>12032</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>11985</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>11251</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>9881</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>8105</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>7902</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>5470</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>5086</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>3210</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>3188</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>3172</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>3153</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>3113</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>3068</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>3063</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>3042</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Záloha</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>12788</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>12219</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>11869</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>10391</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>10340</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>9864</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>6470</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>5928</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>4337</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>4282</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>4279</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>4253</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>4249</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>4247</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>4196</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>4130</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Útok</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>6792</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>5746</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>5581</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>5280</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>5025</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>4653</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>3781</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>2605</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>1742</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>1725</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>1719</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>1691</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>1688</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>1672</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>1651</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>1619</td>
+</tr>
+</table>
+  </td>
+</tr>
+</table>
+<div align="center" class="mensi_pismo">
+<br><i>Skilly hráčů vždy násobeny koeficientem věku: do 24 let včetně *1; 25 let * 0,97; 26 let * 0,94; 27 let * 0,9; 28 let a výše * 0,8 </i>
+</div>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="skillytymy" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Týmy dle skillů - 11 nej hráčů [4-4-2]</strong></caption>
+  <tr>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Celkem</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>38700</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>37209</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>34041</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>34017</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>33499</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>32094</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>17458</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>16567</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>5688</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>5679</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>5623</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>5621</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>5595</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>5562</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>5556</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>5371</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Brankáři</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>2938</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>2912</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>2440</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>2359</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>2011</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>1751</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>1491</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>1462</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>688</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>685</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>674</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>652</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>646</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>646</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>618</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>612</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Obrana</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>14061</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>13107</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>12776</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>12229</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>11278</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>10953</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>7308</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>5302</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>3282</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>3275</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>3265</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>3244</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>3196</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>3149</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>3135</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>3081</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Záloha</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>15263</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>13774</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>13601</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>13590</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>12328</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>11146</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>5450</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>5249</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>0</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>0</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>0</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>0</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>0</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Útok</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>7392</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>7387</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>6708</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>6597</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>6497</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>6462</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>4324</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>3439</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>1804</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>1786</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>1768</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>1734</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>1722</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>1700</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>1695</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>1638</td>
+</tr>
+</table>
+  </td>
+</tr>
+</table>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="top11vstop22" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats_tymy" align="center">
+<caption><strong>Týmy - rozdíl Top 11 vs. Top 22 (vliv lavičky)</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>#</strong></td>
+  <td><strong>Tým</strong></td>
+  <td><strong></strong></td>
+  <td><strong>Top 11</strong></td>
+  <td><strong>Top 22</strong></td>
+  <td><strong>Rozdíl</strong></td>
+  <td><strong>Poměr</strong></td>
+  <td><strong>P11</strong></td>
+  <td><strong>P22</strong></td>
+  <td><strong>Změna</strong></td>
+</tr>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>38700</td>
+  <td>33177</td>
+  <td>-5523</td>
+  <td>0.857</td>
+  <td>1.</td>
+  <td>2.</td>
+  <td>+1</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>37209</td>
+  <td>33213</td>
+  <td>-3996</td>
+  <td>0.893</td>
+  <td>2.</td>
+  <td>1.</td>
+  <td>-1</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>34041</td>
+  <td>30313</td>
+  <td>-3728</td>
+  <td>0.890</td>
+  <td>3.</td>
+  <td>3.</td>
+  <td>0</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>34017</td>
+  <td>27022</td>
+  <td>-6995</td>
+  <td>0.794</td>
+  <td>4.</td>
+  <td>4.</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>33499</td>
+  <td>24872</td>
+  <td>-8627</td>
+  <td>0.742</td>
+  <td>5.</td>
+  <td>6.</td>
+  <td>+1</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>32094</td>
+  <td>25127</td>
+  <td>-6967</td>
+  <td>0.783</td>
+  <td>6.</td>
+  <td>5.</td>
+  <td>-1</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>17458</td>
+  <td>15069</td>
+  <td>-2389</td>
+  <td>0.863</td>
+  <td>7.</td>
+  <td>8.</td>
+  <td>+1</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>16567</td>
+  <td>16750</td>
+  <td>+183</td>
+  <td>1.011</td>
+  <td>8.</td>
+  <td>7.</td>
+  <td>-1</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>5688</td>
+  <td>9777</td>
+  <td>+4089</td>
+  <td>1.719</td>
+  <td>9.</td>
+  <td>12.</td>
+  <td>+3</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>5679</td>
+  <td>9895</td>
+  <td>+4216</td>
+  <td>1.742</td>
+  <td>10.</td>
+  <td>9.</td>
+  <td>-1</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>5623</td>
+  <td>9798</td>
+  <td>+4175</td>
+  <td>1.742</td>
+  <td>11.</td>
+  <td>11.</td>
+  <td>0</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>5621</td>
+  <td>9824</td>
+  <td>+4203</td>
+  <td>1.748</td>
+  <td>12.</td>
+  <td>10.</td>
+  <td>-2</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>5595</td>
+  <td>9690</td>
+  <td>+4095</td>
+  <td>1.732</td>
+  <td>13.</td>
+  <td>14.</td>
+  <td>+1</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>5562</td>
+  <td>9715</td>
+  <td>+4153</td>
+  <td>1.747</td>
+  <td>14.</td>
+  <td>13.</td>
+  <td>-1</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>5556</td>
+  <td>9600</td>
+  <td>+4044</td>
+  <td>1.728</td>
+  <td>15.</td>
+  <td>15.</td>
+  <td>0</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>5371</td>
+  <td>9434</td>
+  <td>+4063</td>
+  <td>1.756</td>
+  <td>16.</td>
+  <td>16.</td>
+  <td>0</td>
+</tr>
+</table>
+<div align="center" class="mensi_pismo">
+<br><strong>Top 11</strong> představuje sílu nejlepší sestavy [4-4-2] bez zohlednění věku.
+<br><strong>Top 22</strong> představuje sílu kádru při modelu 70 % nej 11ka + 30 % náhradníci [4-4-2], včetně věkové redukce.
+<br><strong>Rozdíl</strong> = Top 22 - Top 11. Ukazuje, kolik síly přidá šířka kádru.
+<br><strong>Poměr</strong> = Top 22 / Top 11. Vyjadřuje, jak moc tým těží ze své lavičky – čím vyšší, tím vyrovnanější tým.
+<br><strong>Změna</strong> vyjadřuje posun pořadí mezi tabulkou Top 11 a Top 22. Záporná hodnota znamená zlepšení po započtení šířky kádru.
+</div>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="vektop22" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats_tymy" align="center">
+<caption><strong>Průměrný věk TOP 22</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>#</strong></td>
+  <td><strong>Tým</strong></td>
+  <td><strong></strong></td>
+  <td><strong>&#8960; Věk</strong></td>
+  <td><strong>&#8960; G </strong></td>
+  <td><strong>&#8960; O </strong></td>
+  <td><strong>&#8960; Z </strong></td>
+  <td><strong>&#8960; U </strong></td>
+</tr>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td><strong>20.77</strong></td>
+  <td>22.50</td>
+  <td>20.75</td>
+  <td>20.75</td>
+  <td>20.00</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td><strong>21.32</strong></td>
+  <td>24.00</td>
+  <td>20.88</td>
+  <td>21.38</td>
+  <td>20.75</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td><strong>21.64</strong></td>
+  <td>23.00</td>
+  <td>21.00</td>
+  <td>21.50</td>
+  <td>22.50</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td><strong>21.64</strong></td>
+  <td>20.00</td>
+  <td>21.88</td>
+  <td>21.88</td>
+  <td>21.50</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td><strong>21.73</strong></td>
+  <td>22.00</td>
+  <td>22.25</td>
+  <td>21.88</td>
+  <td>20.25</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td><strong>21.82</strong></td>
+  <td>22.50</td>
+  <td>21.88</td>
+  <td>21.88</td>
+  <td>21.25</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td><strong>22.00</strong></td>
+  <td>21.00</td>
+  <td>22.38</td>
+  <td>22.00</td>
+  <td>21.75</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td><strong>22.27</strong></td>
+  <td>22.50</td>
+  <td>22.13</td>
+  <td>22.13</td>
+  <td>22.75</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td><strong>22.41</strong></td>
+  <td>24.00</td>
+  <td>22.00</td>
+  <td>22.13</td>
+  <td>23.00</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td><strong>26.23</strong></td>
+  <td>25.00</td>
+  <td>26.63</td>
+  <td>26.38</td>
+  <td>25.75</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td><strong>26.64</strong></td>
+  <td>27.50</td>
+  <td>26.13</td>
+  <td>26.63</td>
+  <td>27.25</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td><strong>26.91</strong></td>
+  <td>28.00</td>
+  <td>26.75</td>
+  <td>27.13</td>
+  <td>26.25</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td><strong>27.41</strong></td>
+  <td>27.50</td>
+  <td>27.50</td>
+  <td>27.50</td>
+  <td>27.00</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td><strong>27.64</strong></td>
+  <td>28.50</td>
+  <td>27.38</td>
+  <td>27.38</td>
+  <td>28.25</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td><strong>27.91</strong></td>
+  <td>28.50</td>
+  <td>27.75</td>
+  <td>28.00</td>
+  <td>27.75</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td><strong>28.41</strong></td>
+  <td>27.50</td>
+  <td>28.63</td>
+  <td>28.25</td>
+  <td>28.75</td>
+</tr>
+</table>
+<div align="center" class="mensi_pismo">
+<br><strong>Průměrný věk TOP 22</strong> vychází z výběru 2 brankářů, 8 obránců, 8 záložníků a 4 útočníků dle předpočítaných skillů.
+<br><strong>Věk</strong> představuje průměrný věk celé této skupiny.
+<br>Sloupce <strong>G</strong>, <strong>O</strong>, <strong>Z</strong> a <strong>U</strong> zobrazují průměrný věk vybraných hráčů na jednotlivých postech.
+</div>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="osaTymu" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats_tymy" align="center">
+<caption><strong>Síla osy týmu</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>#</strong></td>
+  <td><strong>Tým</strong></td>
+  <td><strong></strong></td>
+  <td><strong>nej G</strong></td>
+  <td><strong>nej O</strong></td>
+  <td><strong>nej Z</strong></td>
+  <td><strong>nej U</strong></td>
+  <td><strong>Osa týmu</strong></td>
+</tr>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>2938</td>
+  <td>3398</td>
+  <td>3930</td>
+  <td>3758</td>
+  <td><strong>14024</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>2912</td>
+  <td>3933</td>
+  <td>3838</td>
+  <td>3300</td>
+  <td><strong>13983</strong></td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>2069</td>
+  <td>2990</td>
+  <td>3895</td>
+  <td>4366</td>
+  <td><strong>13320</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>2440</td>
+  <td>3536</td>
+  <td>3645</td>
+  <td>3621</td>
+  <td><strong>13242</strong></td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>2100</td>
+  <td>3750</td>
+  <td>3742</td>
+  <td>3366</td>
+  <td><strong>12958</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>2359</td>
+  <td>3094</td>
+  <td>3809</td>
+  <td>3302</td>
+  <td><strong>12564</strong></td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>1462</td>
+  <td>2637</td>
+  <td>2670</td>
+  <td>1756</td>
+  <td><strong>8525</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>1491</td>
+  <td>1503</td>
+  <td>2298</td>
+  <td>2674</td>
+  <td><strong>7966</strong></td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>688</td>
+  <td>820</td>
+  <td>1153</td>
+  <td>928</td>
+  <td><strong>3589</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>646</td>
+  <td>848</td>
+  <td>1156</td>
+  <td>936</td>
+  <td><strong>3586</strong></td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>662</td>
+  <td>882</td>
+  <td>1166</td>
+  <td>864</td>
+  <td><strong>3574</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>685</td>
+  <td>843</td>
+  <td>1122</td>
+  <td>904</td>
+  <td><strong>3554</strong></td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>644</td>
+  <td>844</td>
+  <td>1123</td>
+  <td>909</td>
+  <td><strong>3520</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll…</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>660</td>
+  <td>849</td>
+  <td>1154</td>
+  <td>853</td>
+  <td><strong>3516</strong></td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>674</td>
+  <td>794</td>
+  <td>1106</td>
+  <td>907</td>
+  <td><strong>3481</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>652</td>
+  <td>779</td>
+  <td>1081</td>
+  <td>838</td>
+  <td><strong>3350</strong></td>
+</tr>
+</table>
+<div align="center" class="mensi_pismo">
+<br><strong>Síla osy týmu</strong> představuje součet nejlepších hráčů na klíčových postech.
+<br>Do osy se započítává nejlepší <strong>brankář</strong>, <strong>obránce</strong>, <strong>záložník</strong> a <strong>útočník</strong> daného týmu.
+<br><strong>Osa</strong> ukazuje sílu základní kostry týmu.
+</div>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="skillytymy" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Týmy dle skillů - 22 hráčů (60 % nej 11ka [4-4-2] - 40 % náhradníci [4-4-2]) - Dle Huntize</strong></caption>
+  <tr>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Celkem</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>35547</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>34442</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>31404</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>29872</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>29233</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>27183</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>16894</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>16572</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>9802</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>9745</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>9709</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>9669</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>9621</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>9595</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>9496</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>9375</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Brankáři</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>2801</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>2636</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>2129</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>2107</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>1922</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>1892</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>1409</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>1334</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>668</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>663</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>657</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>654</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>650</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>645</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>643</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>640</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Obrana</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>12253</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>12243</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>11398</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>9942</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>9198</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>8093</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>5987</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>5014</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>3189</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>3162</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>3135</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>3123</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>3085</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>3046</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>3035</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>3029</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Záloha</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>13744</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>13302</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>12200</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>11992</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>11909</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>10999</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>6616</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>6395</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>4283</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>4236</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>4233</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>4206</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>4203</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>4195</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>4143</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>4093</td>
+</tr>
+</table>
+  </td>
+  <td>
+<table class="tab_stats" align="center">
+<caption><strong>Útok</strong></caption>
+<tr>
+  <td>1.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank">FC Znicim Ratky</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16" height="16"></td>
+  <td>6914</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>2.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank">Pianisti</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16" height="16"></td>
+  <td>6169</td>
+</tr>
+<tr>
+  <td>3.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank">Koblížci</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16" height="16"></td>
+  <td>6130</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>4.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank">Almería FC</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16" height="16"></td>
+  <td>6097</td>
+</tr>
+<tr>
+  <td>5.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank">Plzeň Devils</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16" height="16"></td>
+  <td>5914</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>6.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank">Atlético de Chiodo</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16" height="16"></td>
+  <td>5699</td>
+</tr>
+<tr>
+  <td>7.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank">Sokol Lhotka</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16" height="16"></td>
+  <td>3753</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>8.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank">Malaga City</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16" height="16"></td>
+  <td>2957</td>
+</tr>
+<tr>
+  <td>9.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank">A.C. San Jos</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16" height="16"></td>
+  <td>1722</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>10.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank">Tarahal</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16" height="16"></td>
+  <td>1711</td>
+</tr>
+<tr>
+  <td>11.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank">El Cabaco Heroes</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16" height="16"></td>
+  <td>1696</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>12.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank">A.C. Mas de Fabra Ll...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16" height="16"></td>
+  <td>1686</td>
+</tr>
+<tr>
+  <td>13.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank">Vilaseco</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16" height="16"></td>
+  <td>1677</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank">FC Hinojal de R Hear...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16" height="16"></td>
+  <td>1656</td>
+</tr>
+<tr>
+  <td>15.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank">Cortijo Tres Fuentes...</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16" height="16"></td>
+  <td>1634</td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>16.</td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank">FC Lubiano</a></td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16" height="16"></td>
+  <td>1613</td>
+</tr>
+</table>
+  </td>
+</tr>
+</table>
+<div align="center" class="mensi_pismo">
+<br><i>Skilly hráčů vždy násobeny koeficientem věku: do 24 let včetně *1; 25 let * 0,98; 26 let * 0,9+; 27 let * 0,94; 28 let * 0,92; 29 let * 0.91; 30 let * 0.9 </i>
+</div>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="vek" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Průměrný věk</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td width="50"><strong>průměr</strong></td>
+  <td></td>
+  <td width="150"><strong>tým</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>20.45</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank"> Sokol Lhotka</a></td>
+</tr>
+<tr>
+  <td>21.05</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank"> FC Lubiano</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>21.30</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank"> Tarahal</a></td>
+</tr>
+<tr>
+  <td>21.45</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank"> El Cabaco Heroes</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>21.50</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank"> A.C. Mas de Fabra Lloma Blues</a></td>
+</tr>
+<tr>
+  <td>21.65</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank"> FC Hinojal de R Hearts</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>21.70</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank"> Vilaseco</a></td>
+</tr>
+<tr>
+  <td>21.75</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank"> Cortijo Tres Fuentes Planets</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>21.80</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank"> A.C. San Jos</a></td>
+</tr>
+<tr>
+  <td>22.18</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank"> Almería FC</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>22.94</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank"> Koblížci</a></td>
+</tr>
+<tr>
+  <td>23.55</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank"> Pianisti</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>23.59</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank"> FC Znicim Ratky</a></td>
+</tr>
+<tr>
+  <td>24.10</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank"> Plzeň Devils</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>24.41</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank"> Atlético de Chiodo</a></td>
+</tr>
+<tr>
+  <td>25.12</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank"> Malaga City</a></td>
+</tr>
+</table>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="zkusenost" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Průměrná zkušenost</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td width="50"><strong>průměr</strong></td>
+  <td></td>
+  <td width="150"><strong>tým</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>31.30</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank"> Malaga City</a></td>
+</tr>
+<tr>
+  <td>19.16</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank"> Sokol Lhotka</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>14.85</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank"> Atlético de Chiodo</a></td>
+</tr>
+<tr>
+  <td>13.35</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank"> Plzeň Devils</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>11.72</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank"> Pianisti</a></td>
+</tr>
+<tr>
+  <td>9.41</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank"> Koblížci</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>9.12</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank"> Almería FC</a></td>
+</tr>
+<tr>
+  <td>6.59</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank"> FC Znicim Ratky</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>0.00</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank"> Tarahal</a></td>
+</tr>
+<tr>
+  <td>0.00</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank"> A.C. San Jos</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>0.00</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank"> A.C. Mas de Fabra Lloma Blues</a></td>
+</tr>
+<tr>
+  <td>0.00</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank"> FC Hinojal de R Hearts</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>0.00</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank"> El Cabaco Heroes</a></td>
+</tr>
+<tr>
+  <td>0.00</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank"> FC Lubiano</a></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>0.00</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank"> Vilaseco</a></td>
+</tr>
+<tr>
+  <td>0.00</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16"></td>
+  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank"> Cortijo Tres Fuentes Planets</a></td>
+</tr>
+</table>
+<br><hr><br>
+<div align="right"><a href="#nahoru" id="poctyhracu" class="mensi_pismo">[nahoru]</a></div>
+<table class="tab_stats" align="center">
+  <caption><strong>Počty hráčů v klubech</strong></caption>
+<tr class="hlava_tab_stats_tr">
+  <td><strong>počet</strong></td>
+  <td><strong></strong></td>
+  <td><strong>tým</strong></td>
+</tr>
+<tr class="sudy_radek_tab_stats">
+  <td>75</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75047.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75047" target="_blank"> FC Znicim Ratky</a></td></tr>
+<tr>
+  <td>67</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76303.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76303" target="_blank"> Almería FC</a></td></tr>
+<tr class="sudy_radek_tab_stats">
+  <td>60</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_8351.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=8351" target="_blank"> Plzeň Devils</a></td></tr>
+<tr>
+  <td>51</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78272.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78272" target="_blank"> Koblížci</a></td></tr>
+<tr class="sudy_radek_tab_stats">
+  <td>50</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_76208.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=76208" target="_blank"> Malaga City</a></td></tr>
+<tr>
+  <td>34</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_77903.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=77903" target="_blank"> Atlético de Chiodo</a></td></tr>
+<tr class="sudy_radek_tab_stats">
+  <td>31</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_75540.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=75540" target="_blank"> Sokol Lhotka</a></td></tr>
+<tr>
+  <td>29</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78200.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78200" target="_blank"> Pianisti</a></td></tr>
+<tr class="sudy_radek_tab_stats">
+  <td>20</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78565.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78565" target="_blank"> A.C. Mas de Fabra Lloma Blues</a></td></tr>
+<tr>
+  <td>20</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78471.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78471" target="_blank"> A.C. San Jos</a></td></tr>
+<tr class="sudy_radek_tab_stats">
+  <td>20</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79341.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79341" target="_blank"> Cortijo Tres Fuentes Planets</a></td></tr>
+<tr>
+  <td>20</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79133.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79133" target="_blank"> El Cabaco Heroes</a></td></tr>
+<tr class="sudy_radek_tab_stats">
+  <td>20</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78661.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78661" target="_blank"> FC Hinojal de R Hearts</a></td></tr>
+<tr>
+  <td>20</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79157.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79157" target="_blank"> FC Lubiano</a></td></tr>
+<tr class="sudy_radek_tab_stats">
+  <td>20</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_78440.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=78440" target="_blank"> Tarahal</a></td></tr>
+<tr>
+  <td>20</td>
+  <td><img src="https://www.brejk.cz/img_user/img1_79174.jpg" width="16"></td>  <td><a href="https://www.brejk.cz/index.php?p=info_tym&tym=79174" target="_blank"> Vilaseco</a></td></tr>
+</table>
+<br><hr><br>
+<table class="tab_stats" align="center">
+<tr>
+  <td>
+  Vygenerováno: @StatsCrawler 2026-12-20 05:29:14 PM
+ - <a href="https://www.brejk.cz/index.php?p=brejk_clanek&novinka=24390" target="_blank">Metodika statistik</a></td>
+</tr>
+</table>
+<br><br><br>
+<script>
+  const reportButtons = document.querySelectorAll('.report-btn');
+  const reportSections = document.querySelectorAll('.report-section');
+
+  reportButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const target = button.dataset.target;
+
+      reportButtons.forEach(btn => btn.classList.toggle('active', btn === button));
+      reportSections.forEach(section => {
+        section.classList.toggle('active', section.id === target);
+      });
+    });
+  });
+</script>
+<script>
+  function setFrameHeight() {
+    try {
+      const frame = window.frameElement;
+      if (frame) {
+        const height = Math.max(
+          document.body.scrollHeight,
+          document.documentElement.scrollHeight
+        ) + 20;
+
+        frame.style.height = height + 'px';
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const sections = document.querySelectorAll('.report-section');
+    sections.forEach((section, index) => {
+      section.style.display = index === 0 ? 'block' : 'none';
+    });
+
+    setFrameHeight();
+  });
+
+  window.addEventListener('load', setFrameHeight);
+
+  document.addEventListener('click', function () {
+    setTimeout(setFrameHeight, 20);
+  });
+</script>
+</body>
+</html>
